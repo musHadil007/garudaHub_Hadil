@@ -1,8 +1,8 @@
 {{--
 =========================================================================
 QUEST 2: PENGAMANAN STORED XSS PADA DESKRIPSI PROYEK
-NAMA    : MUHAMMAD HADIL
-NIM     : [MASUKKAN_NIM_ANDA_DI_SINI]
+NAMA    : Mustofa Hadiel Ulya
+NIM     : 252410102070
 MITIGASI: Output Encoding otomatis menggunakan Blade syntax {{ }}
           (htmlspecialchars dengan flag ENT_QUOTES dan UTF-8)
 =========================================================================

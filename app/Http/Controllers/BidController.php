@@ -3,8 +3,8 @@
 /**
  * =========================================================================
  * QUEST 2: KEAMANAN APLIKASI (APPLICATION SECURITY HARDENING)
- * NAMA    : MUHAMMAD HADIL
- * NIM     : [MASUKKAN_NIM_ANDA_DI_SINI]
+ * NAMA    : Mustofa Hadiel Ulya
+ * NIM     : 252410102070
  * FOKUS   : MITIGASI XSS & SQLi PADA PENAWARAN (BIDDING)
  * =========================================================================
  */

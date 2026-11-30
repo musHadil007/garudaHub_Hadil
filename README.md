@@ -145,7 +145,7 @@ Kontribusi sangat terbuka! Ikuti langkah berikut:
 
 ## 👤 Author
 
-**Muhammad Hadil**
+**Mustofa Hadiel Ulya** (NIM: 252410102070)
 - GitHub: [@musHadil007](https://github.com/musHadil007)
 
 ---
@@ -156,4 +156,4 @@ Proyek ini dilisensikan di bawah [MIT License](LICENSE).
 
 ---
 
-<p align="center">Dibuat dengan ❤️ oleh Hadil</p>
+<p align="center">Dibuat dengan ❤️ oleh Mustofa Hadiel Ulya (252410102070)</p>

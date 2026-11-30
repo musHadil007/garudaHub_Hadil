@@ -3,8 +3,8 @@
 /**
  * =========================================================================
  * QUEST 2: KEAMANAN APLIKASI (APPLICATION SECURITY HARDENING)
- * NAMA    : MUHAMMAD HADIL
- * NIM     : [MASUKKAN_NIM_ANDA_DI_SINI]
+ * NAMA    : Mustofa Hadiel Ulya
+ * NIM     : 252410102070
  * FOKUS   : SECURE AUTHENTICATION, BCRYPT HASHING, SESSION FIXATION PROTECTION,
  *           DAN ANTI-CSRF
  * =========================================================================
