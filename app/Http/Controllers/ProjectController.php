@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * =========================================================================
+ * QUEST 2: KEAMANAN APLIKASI (APPLICATION SECURITY HARDENING)
+ * NAMA    : MUHAMMAD HADIL
+ * NIM     : [MASUKKAN_NIM_ANDA_DI_SINI]
+ * FOKUS   : MITIGASI SQL INJECTION, STORED XSS, CSRF, & SESSION MANAGEMENT
+ * =========================================================================
+ */
+
 namespace App\Http\Controllers;
 
 use App\Models\Project;
@@ -9,7 +18,8 @@ use Illuminate\Support\Facades\Auth;
 class ProjectController extends Controller
 {
     /**
-     * Menampilkan daftar semua proyek dengan pencarian (Search & Filter)
+     * Menampilkan daftar semua proyek dengan pencarian.
+     * MITIGASI SQL INJECTION: Menggunakan Parameter Binding / Eloquent Query Builder (PDO Prepared Statements)
      */
     public function index(Request $request)
     {
@@ -31,10 +41,12 @@ class ProjectController extends Controller
     }
 
     /**
-     * Menampilkan detail satu proyek beserta penawarannya
+     * Menampilkan detail satu proyek beserta penawarannya.
+     * MITIGASI STORED XSS: Output di-encode secara otomatis oleh Blade {{ }} (htmlspecialchars)
      */
     public function show($id)
     {
+        // Eloquent findOrFail aman dari SQL Injection
         $project = Project::with(['client', 'bids.developer'])->findOrFail($id);
         $user = Auth::user();
 
@@ -49,7 +61,7 @@ class ProjectController extends Controller
     }
 
     /**
-     * Menampilkan formulir pasang proyek (hanya klien)
+     * Menampilkan formulir pasang proyek (hanya klien).
      */
     public function create()
     {
@@ -61,12 +73,16 @@ class ProjectController extends Controller
     }
 
     /**
-     * Menyimpan proyek baru ke database
+     * Menyimpan proyek baru ke database.
+     * MITIGASI STORED XSS & INPUT SANITIZATION:
+     * - Validasi tipe data ketat
+     * - Sanitasi tag HTML berbahaya menggunakan strip_tags()
+     * - Parameter binding otomatis oleh Eloquent create()
      */
     public function store(Request $request)
     {
         if (Auth::user()->role !== 'klien') {
-            abort(403);
+            abort(403, 'Akses ditolak.');
         }
 
         $validated = $request->validate([
@@ -81,8 +97,13 @@ class ProjectController extends Controller
             'batas_lelang.after_or_equal' => 'Batas lelang harus tanggal hari ini atau yang akan datang.',
         ]);
 
+        // Sanitasi input teks dari injeksi tag skrip / payload XSS
+        $validated['judul'] = strip_tags($validated['judul']);
+        $validated['kategori'] = strip_tags($validated['kategori']);
+        $validated['deskripsi'] = strip_tags($validated['deskripsi']);
+
         Auth::user()->projects()->create($validated);
 
-        return redirect()->route('dashboard')->with('success', 'Proyek berhasil dipasang.');
+        return redirect()->route('dashboard')->with('success', 'Proyek berhasil dipasang secara aman.');
     }
 }

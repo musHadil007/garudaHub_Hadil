@@ -1,5 +1,15 @@
 <?php
 
+/**
+ * =========================================================================
+ * QUEST 2: KEAMANAN APLIKASI (APPLICATION SECURITY HARDENING)
+ * NAMA    : MUHAMMAD HADIL
+ * NIM     : [MASUKKAN_NIM_ANDA_DI_SINI]
+ * FOKUS   : SECURE AUTHENTICATION, BCRYPT HASHING, SESSION FIXATION PROTECTION,
+ *           DAN ANTI-CSRF
+ * =========================================================================
+ */
+
 namespace App\Http\Controllers;
 
 use App\Models\User;
@@ -14,6 +24,11 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    /**
+     * Autentikasi Pengguna
+     * - Menggunakan bcrypt untuk mencocokkan hash password
+     * - Mencegah Session Fixation dengan session()->regenerate()
+     */
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -22,6 +37,7 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials)) {
+            // Mencegah Session Fixation Attack
             $request->session()->regenerate();
 
             $user = Auth::user();
@@ -42,6 +58,11 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
+    /**
+     * Pendaftaran Akun Baru
+     * - Password hashing kuat dengan bcrypt (cost factor default Laravel 12)
+     * - Sanitasi nama mencegah stored XSS
+     */
     public function register(Request $request)
     {
         $validated = $request->validate([
@@ -52,23 +73,28 @@ class AuthController extends Controller
         ]);
 
         $user = User::create([
-            'name' => $validated['name'],
+            'name' => strip_tags($validated['name']),
             'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
+            'password' => Hash::make($validated['password']), // Bcrypt hashing yang kuat
             'role' => $validated['role'],
         ]);
 
         Auth::login($user);
+        $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', 'Pendaftaran berhasil. Selamat datang!');
+        return redirect()->route('dashboard')->with('success', 'Pendaftaran berhasil. Akun Anda telah diamankan!');
     }
 
+    /**
+     * Logout Pengguna
+     * - Invalidate session & regenerate CSRF token untuk memusnahkan kredensial sesi
+     */
     public function logout(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'Anda telah keluar.');
+        return redirect()->route('home')->with('success', 'Anda telah berhasil keluar dengan aman.');
     }
 }

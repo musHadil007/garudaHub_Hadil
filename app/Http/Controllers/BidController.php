@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * =========================================================================
+ * QUEST 2: KEAMANAN APLIKASI (APPLICATION SECURITY HARDENING)
+ * NAMA    : MUHAMMAD HADIL
+ * NIM     : [MASUKKAN_NIM_ANDA_DI_SINI]
+ * FOKUS   : MITIGASI XSS & SQLi PADA PENAWARAN (BIDDING)
+ * =========================================================================
+ */
+
 namespace App\Http\Controllers;
 
 use App\Models\Project;
@@ -12,6 +21,7 @@ class BidController extends Controller
 {
     /**
      * Mengajukan penawaran baru untuk sebuah proyek (Developer)
+     * Sanitasi proposal mencegah XSS & validasi numeric mencegah SQL Injection
      */
     public function store(Request $request, Project $project)
     {
@@ -37,18 +47,22 @@ class BidController extends Controller
             return back()->with('error', 'Anda sudah mengajukan penawaran untuk proyek ini.');
         }
 
+        // Sanitasi proposal dari tag HTML / script injection
+        $sanitizedProposal = strip_tags($validated['proposal']);
+
         $project->bids()->create([
             'developer_id' => Auth::id(),
             'harga' => $validated['harga'],
             'durasi' => $validated['durasi'],
-            'proposal' => $validated['proposal'],
+            'proposal' => $sanitizedProposal,
         ]);
 
-        return back()->with('success', 'Penawaran berhasil dikirim.');
+        return back()->with('success', 'Penawaran berhasil dikirim secara aman.');
     }
 
     /**
      * Memilih pemenang lelang dan menutup proyek (Klien pemilik proyek)
+     * Menggunakan DB::transaction untuk mencegah race condition & menjaga konsistensi state
      */
     public function pickWinner(Request $request, Project $project, Bid $bid)
     {

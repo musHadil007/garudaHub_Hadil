@@ -1,3 +1,12 @@
+{{--
+=========================================================================
+QUEST 2: PENGAMANAN STORED XSS PADA DESKRIPSI PROYEK
+NAMA    : MUHAMMAD HADIL
+NIM     : [MASUKKAN_NIM_ANDA_DI_SINI]
+MITIGASI: Output Encoding otomatis menggunakan Blade syntax {{ }}
+          (htmlspecialchars dengan flag ENT_QUOTES dan UTF-8)
+=========================================================================
+--}}
 @extends('layouts.app')
 
 @section('title', $project->judul)
@@ -14,6 +23,8 @@
         Budget: Rp {{ number_format($project->budget_min, 0, ',', '.') }} - Rp {{ number_format($project->budget_max, 0, ',', '.') }} |
         Batas lelang: <b>{{ $project->batas_lelang->format('d M Y') }}</b>
     </p>
+
+    {{-- MITIGASI STORED XSS: {{ }} secara otomatis meng-encode semua karakter HTML khusus (&, <, >, ", ') --}}
     <div style="margin-top: 14px; white-space: pre-line;">
         {{ $project->deskripsi }}
     </div>
@@ -45,6 +56,7 @@
                         </td>
                         <td>Rp {{ number_format($bid->harga, 0, ',', '.') }}</td>
                         <td>{{ $bid->durasi }} hari</td>
+                        {{-- Output Encoding juga diterapkan pada proposal penawaran --}}
                         <td style="white-space: pre-line;">{{ $bid->proposal }}</td>
                         <td>
                             @if($isOwner && $project->status === 'terbuka')
